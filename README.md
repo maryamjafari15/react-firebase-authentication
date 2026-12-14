@@ -1,6 +1,6 @@
 # React Firebase Authentication
 
-A responsive user authentication web application built with React and TypeScript. The project provides user registration and login functionality using Firebase Authentication, with form validation and centralized state management.
+A responsive user authentication web application built with **React 18, TypeScript, and Firebase Authentication**. The project provides user registration and login functionality with form validation, centralized state management, and a responsive user interface.
 
 ## Features
 
@@ -8,7 +8,7 @@ A responsive user authentication web application built with React and TypeScript
 - User login with email and password
 - Form validation using Formik and Yup
 - Centralized state management with Redux Toolkit
-- Client-side routing with React Router
+- Client-side routing with React Router DOM
 - Responsive user interface
 - Type-safe development with TypeScript
 
@@ -54,7 +54,7 @@ src/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/react-firebase-authentication.git
+git clone https://github.com/maryamjafari15/react-firebase-authentication.git
 ```
 
 ### 2. Navigate to the project directory
@@ -71,17 +71,16 @@ npm install
 
 ### 4. Configure Firebase
 
-Create a Firebase project in the [Firebase Console](https://console.firebase.google.com/).
-
-Enable Email/Password authentication in the Firebase Authentication settings.
-
-Then configure your Firebase project credentials in:
+1. Create a Firebase project in the [Firebase Console](https://console.firebase.google.com/).
+2. Enable **Email/Password** authentication in the Authentication settings.
+3. Copy your Firebase project configuration.
+4. Update the configuration in:
 
 ```text
 src/firebase/firebaseConfig.ts
 ```
 
-Replace the existing configuration with your own Firebase project configuration.
+Use your own Firebase project credentials.
 
 ### 5. Run the development server
 
@@ -89,7 +88,7 @@ Replace the existing configuration with your own Firebase project configuration.
 npm run dev
 ```
 
-Open the application in your browser at:
+Open the application in your browser:
 
 ```text
 http://localhost:5173
@@ -97,13 +96,12 @@ http://localhost:5173
 
 ## Available Scripts
 
-| Command           | Description                          |
-| ----------------- | ------------------------------------ |
-| `npm run dev`     | Start the development server         |
-| `npm run build`   | Build the application for production |
-| `npm run lint`    | Run ESLint                           |
-| `npm run preview` | Preview the production build         |
+| Command           | Description                           |
+| ----------------- | ------------------------------------- |
+| `npm run dev`     | Starts the development server         |
+| `npm run build`   | Builds the application for production |
+| `npm run preview` | Previews the production build         |
 
-## Purpose
+## Project Purpose
 
-This project was developed as part of a technical interview assignment to practice building a React application with user authentication, form validation, routing, and state management.
+This project was developed as a practical exercise to implement authentication, form validation, state management, and routing in a React and TypeScript application.
