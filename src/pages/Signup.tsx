@@ -1,7 +1,6 @@
-import { FaUser } from "react-icons/fa";
-import { IoLockClosed, IoMail } from "react-icons/io5";
+import { FiUser, FiMail, FiLock, FiShield, FiArrowLeft } from "react-icons/fi";
+
 import { Link, useNavigate } from "react-router-dom";
-import { IoHome } from "react-icons/io5";
 
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -11,176 +10,286 @@ import { registerUser } from "../Redux/authSlice";
 
 const SignupSchema = Yup.object().shape({
   username: Yup.string()
-    .min(3, "تعداد کاراکتر غیرمجاز می باشد")
-    .max(30, "تعداد کاراکتر غیرمجاز می باشد")
-    .required("الزامی می باشد"),
+    .min(3, "Username must be at least 3 characters.")
+    .max(30, "Username cannot exceed 30 characters.")
+    .required("Username is required."),
+
+  email: Yup.string()
+    .email("Please enter a valid email address.")
+    .required("Email is required."),
+
   password: Yup.string()
-    .min(6, "تعداد کاراکتر غیرمجاز می باشد")
-    .max(30, "تعداد کاراکتر غیرمجاز می باشد")
-    .required("الزامی می باشد"),
-  email: Yup.string().email("ایمیل معتبر نمی باشد").required("الزامی می باشد"),
+    .min(6, "Password must be at least 6 characters.")
+    .max(30, "Password cannot exceed 30 characters.")
+    .required("Password is required."),
+
   confirmPassword: Yup.string()
-    .oneOf(
-      [Yup.ref("password"), undefined],
-      "رمز عبور با تکرار آن همخوانی ندارد"
-    )
-    .required("الزامی می باشد"),
+    .oneOf([Yup.ref("password")], "Passwords do not match.")
+    .required("Please confirm your password."),
 });
 
 interface FormValues {
   username: string;
-  password: string;
   email: string;
+  password: string;
   confirmPassword: string;
 }
 
 const Signup: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  
-  const { error, loading } = useAppSelector((state) => state.auth);
+
+  const { loading } = useAppSelector((state) => state.auth);
 
   const formik = useFormik<FormValues>({
     initialValues: {
       username: "",
+      email: "",
       password: "",
       confirmPassword: "",
-      email: "",
     },
+
     validationSchema: SignupSchema,
+
     onSubmit: async (values) => {
       try {
         await dispatch(
-          registerUser({ email: values.email, password: values.password })
-        );
-        alert(`خوش آمدید، ${values.username}!`);
-        navigate("/LoginPage");
-      } catch (error: any) {
-        const firebaseErrorCodes: { [key: string]: string } = {
-          "auth/email-already-in-use": "این ایمیل قبلاً ثبت شده است.",
-          "auth/weak-password": "رمز عبور باید حداقل 6 کاراکتر باشد.",
-          "auth/invalid-email": "ایمیل وارد شده نامعتبر است.",
-          "auth/operation-not-allowed":
-            "عملیات غیرمجاز است. لطفاً با پشتیبانی تماس بگیرید.",
+          registerUser({
+            email: values.email,
+            password: values.password,
+          }),
+        ).unwrap();
+
+        navigate("/LoginPage", {
+          state: { message: "Account created successfully! Please sign in." },
+        });
+      } catch (error: unknown) {
+        const errorCode =
+          typeof error === "string"
+            ? error
+            : (error as { code?: string })?.code;
+
+        const firebaseErrorCodes: Record<string, string> = {
+          "auth/email-already-in-use":
+            "This email address is already registered.",
+
+          "auth/weak-password": "Password must be at least 6 characters.",
+
+          "auth/invalid-email": "Please enter a valid email address.",
+
+          "auth/operation-not-allowed": "Registration is currently disabled.",
+
           "auth/network-request-failed":
-            "خطا در اتصال به سرور. لطفاً اتصال اینترنت خود را بررسی کنید.",
-          "auth/internal-error":
-            "یک خطای داخلی رخ داده است. لطفاً دوباره تلاش کنید.",
+            "Network error. Please check your internet connection.",
+
+          "auth/too-many-requests":
+            "Too many attempts. Please try again later.",
+
+          "auth/internal-error": "Something went wrong. Please try again.",
         };
 
-        const errorMessage =
-          firebaseErrorCodes[error.code] ||
-          "خطایی ناشناخته رخ داده است. لطفاً دوباره تلاش کنید.";
-        alert(errorMessage);
+        formik.setStatus(
+          firebaseErrorCodes[errorCode || ""] ||
+            "Registration failed. Please try again.",
+        );
       }
     },
   });
 
+  const inputClass =
+    "w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition";
+
+  const renderError = (field: keyof FormValues) => {
+    const error = formik.errors[field];
+    const touched = formik.touched[field];
+
+    return touched && error ? (
+      <p className='text-red-500 text-xs mt-2'>{error}</p>
+    ) : null;
+  };
+
   return (
-    <div className='h-screen w-full bg-gradient-to-r from-[#8EC5FC] to-[#E0C3FC] flex  flex-col justify-center items-center px-4'>
-      <Link
-        to='/'
-        className='fixed top-0 left-0 text-2xl sm:text-3xl m-2 sm:m-4 cursor-pointer bg-white p-2 rounded-full'
-      >
-        <IoHome />
-      </Link>
-      {loading && <div>در حال پردازش...</div>}
-      {error && <div className='text-red-500'>{error}</div>}
-      <div className=' w-full max-w-md sm:max-w-lg flex justify-center items-center bg-white/50 rounded-3xl shadow-lg p-6'>
-        <form
-          onSubmit={formik.handleSubmit}
-          className='flex flex-col justify-center items-center p-4 sm:p-7 w-full'
+    <main className='relative min-h-screen overflow-hidden bg-slate-50 flex items-center justify-center px-6 py-10'>
+      {/* Background Decorations */}
+      <div className='absolute -top-40 -right-40 w-96 h-96 bg-blue-200/40 rounded-full blur-3xl' />
+      <div className='absolute -bottom-40 -left-40 w-96 h-96 bg-indigo-200/40 rounded-full blur-3xl' />
+
+      <div className='relative z-10 w-full max-w-md'>
+        {/* Back Home */}
+        <Link
+          to='/'
+          className='inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-blue-600 transition mb-6'
         >
-          <h1 className='text-lg sm:text-2xl font-bold mb-4 text-center'>
-            فرم ثبت نام
-          </h1>
-          <div className='flex items-center mb-3 sm:mb-4 gap-1 w-full'>
-            <input
-              type='text'
-              name='username'
-              placeholder='نام کاربری'
-              value={formik.values.username}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              className='flex-grow w-full sm:w-96 p-3 border rounded-lg outline-hidden focus:border-blue-400'
-            />
-            <FaUser />
-          </div>
-          {formik.touched.username && formik.errors.username ? (
-            <div className='text-red-500 text-xs sm:text-sm mb-2 sm:mb-3'>
-              {formik.errors.username}
+          <FiArrowLeft />
+          Back to Home
+        </Link>
+
+        {/* Signup Card */}
+        <div className='bg-white/90 backdrop-blur-xl border border-white rounded-3xl shadow-2xl shadow-blue-900/5 p-7 sm:p-10'>
+          {/* Header */}
+          <div className='flex flex-col items-center text-center mb-8'>
+            <div className='w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-5'>
+              <FiShield size={32} />
             </div>
-          ) : null}
-          <div className='flex items-center mb-3 sm:mb-4 gap-1 w-full'>
-            <input
-              type='email'
-              name='email'
-              placeholder='ایمیل'
-              value={formik.values.email}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              className='flex-grow w-full sm:w-96 p-3 border rounded-lg outline-hidden focus:border-blue-400'
-            />
-            <IoMail />
+
+            <h1 className='text-3xl font-bold text-slate-900 mb-3'>
+              Create Account
+            </h1>
+
+            <p className='text-slate-500 text-sm leading-6'>
+              Join us by creating your personal account.
+            </p>
           </div>
-          {formik.touched.email && formik.errors.email ? (
-            <div className='text-red-500 text-xs sm:text-sm mb-2 sm:mb-3'>
-              {formik.errors.email}
+
+          {/* Form */}
+          <form onSubmit={formik.handleSubmit} className='space-y-5'>
+            {/* Username */}
+            <div>
+              <label
+                htmlFor='username'
+                className='block text-sm font-semibold text-slate-700 mb-2'
+              >
+                Username
+              </label>
+
+              <div className='relative'>
+                <FiUser className='absolute left-4 top-1/2 -translate-y-1/2 text-slate-400' />
+
+                <input
+                  id='username'
+                  type='text'
+                  name='username'
+                  placeholder='Enter your username'
+                  value={formik.values.username}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  className={inputClass}
+                />
+              </div>
+
+              {renderError("username")}
             </div>
-          ) : null}
-          <div className='flex items-center mb-3 sm:mb-4 gap-1 w-full'>
-            <input
-              type='password'
-              name='password'
-              placeholder='رمز عبور'
-              value={formik.values.password}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              className='flex-grow w-full sm:w-96 p-3 border rounded-lg outline-hidden focus:border-blue-400'
-            />
-            <IoLockClosed />
-          </div>
-          {formik.touched.password && formik.errors.password ? (
-            <div className='text-red-500 text-xs sm:text-sm mb-2 sm:mb-3'>
-              {" "}
-              {formik.errors.password}
+
+            {/* Email */}
+            <div>
+              <label
+                htmlFor='email'
+                className='block text-sm font-semibold text-slate-700 mb-2'
+              >
+                Email Address
+              </label>
+
+              <div className='relative'>
+                <FiMail className='absolute left-4 top-1/2 -translate-y-1/2 text-slate-400' />
+
+                <input
+                  id='email'
+                  type='email'
+                  name='email'
+                  placeholder='name@example.com'
+                  value={formik.values.email}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  className={inputClass}
+                />
+              </div>
+
+              {renderError("email")}
             </div>
-          ) : null}
-          <div className='flex items-center mb-3 sm:mb-4 gap-1 w-full'>
-            <input
-              type='password'
-              placeholder='تکرار رمز عبور'
-              name='confirmPassword'
-              value={formik.values.confirmPassword}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              className='flex-grow w-full sm:w-96 p-3 border rounded-lg outline-hidden focus:border-blue-400'
-            />
-            <IoLockClosed />
-          </div>
-          {formik.touched.confirmPassword && formik.errors.confirmPassword ? (
-            <div className='text-red-500 text-xs sm:text-sm mb-2 sm:mb-3'>
-              {formik.errors.confirmPassword}
+
+            {/* Password */}
+            <div>
+              <label
+                htmlFor='password'
+                className='block text-sm font-semibold text-slate-700 mb-2'
+              >
+                Password
+              </label>
+
+              <div className='relative'>
+                <FiLock className='absolute left-4 top-1/2 -translate-y-1/2 text-slate-400' />
+
+                <input
+                  id='password'
+                  type='password'
+                  name='password'
+                  placeholder='Create a password'
+                  value={formik.values.password}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  className={inputClass}
+                />
+              </div>
+
+              {renderError("password")}
             </div>
-          ) : null}
-          <button
-            type='submit'
-            className='p-2 sm:p-3 bg-blue-400 text-white rounded-lg hover:bg-blue-500 transition duration-300 w-1/2 sm:w-auto'
-          >
-            {" "}
-            ثبت نام
-          </button>
-          <div className='mt-4 text-center'>
-            <p>
-              حساب کاربری دارید؟{" "}
-              <Link to='/LoginPage' className='underline text-blue-400 text-lg'>
-                ورود
+
+            {/* Confirm Password */}
+            <div>
+              <label
+                htmlFor='confirmPassword'
+                className='block text-sm font-semibold text-slate-700 mb-2'
+              >
+                Confirm Password
+              </label>
+
+              <div className='relative'>
+                <FiLock className='absolute left-4 top-1/2 -translate-y-1/2 text-slate-400' />
+
+                <input
+                  id='confirmPassword'
+                  type='password'
+                  name='confirmPassword'
+                  placeholder='Confirm your password'
+                  value={formik.values.confirmPassword}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  className={inputClass}
+                />
+              </div>
+
+              {renderError("confirmPassword")}
+            </div>
+
+            {/* Firebase Error */}
+            {formik.status && (
+              <div
+                role='alert'
+                className='p-3 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm'
+              >
+                {formik.status}
+              </div>
+            )}
+
+            {/* Submit Button */}
+            <button
+              type='submit'
+              disabled={loading}
+              className='w-full py-3.5 rounded-xl bg-blue-600 text-white font-semibold shadow-lg shadow-blue-600/20 hover:bg-blue-700 transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed'
+            >
+              {loading ? "Creating Account..." : "Create Account"}
+            </button>
+          </form>
+
+          {/* Footer */}
+          <div className='mt-8 pt-6 border-t border-slate-100 text-center'>
+            <p className='text-sm text-slate-500'>
+              Already have an account?{" "}
+              <Link
+                to='/LoginPage'
+                className='font-semibold text-blue-600 hover:text-blue-700 transition'
+              >
+                Sign In
               </Link>
             </p>
           </div>
-        </form>
+        </div>
+
+        <p className='text-center text-xs text-slate-400 mt-6'>
+          Secure authentication powered by Firebase.
+        </p>
       </div>
-    </div>
+    </main>
   );
 };
 

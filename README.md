@@ -1,120 +1,109 @@
-# مستندات پروژه ثبت‌نام
+# React Firebase Authentication
 
-## مقدمه
+A responsive user authentication web application built with React and TypeScript. The project provides user registration and login functionality using Firebase Authentication, with form validation and centralized state management.
 
-این پروژه یک برنامه تحت وب برای ثبت‌نام و ورود کاربران است که از تکنولوژی‌های مختلفی استفاده می‌کند. در این مستند، مراحل انجام پروژه و نحوه استفاده از آن به تفصیل توضیح داده شده است.
+## Features
 
----
+- User registration with Firebase Authentication
+- User login with email and password
+- Form validation using Formik and Yup
+- Centralized state management with Redux Toolkit
+- Client-side routing with React Router
+- Responsive user interface
+- Type-safe development with TypeScript
 
-## تکنولوژی‌ها و ابزارهای مورد استفاده
+## Tech Stack
 
-1. **TypeScript**: برای بهره‌گیری از تایپ‌های استاتیک و بهبود کیفیت کدنویسی
-2. **Tailwind CSS**: برای طراحی رابط کاربری و استایل‌دهی سریع و کارآمد
-3. **React Router DOM**: برای مدیریت مسیرها و صفحه‌بندی در برنامه
-4. **Formik و Yup**: برای ساخت فرم‌ها و اعتبارسنجی داده‌های ورودی
-5. **Firebase**: به‌عنوان سرور برای ذخیره‌سازی داده‌ها و احراز هویت کاربران
-6. **Redux**: برای مدیریت وضعیت
+| Technology              | Purpose                       |
+| ----------------------- | ----------------------------- |
+| React 18                | Building the user interface   |
+| TypeScript              | Static typing                 |
+| Tailwind CSS 4          | Styling and responsive design |
+| Redux Toolkit           | State management              |
+| React Redux             | Connecting Redux to React     |
+| Firebase Authentication | User authentication           |
+| Formik                  | Form management               |
+| Yup                     | Form validation               |
+| React Router DOM        | Application routing           |
+| Vite                    | Development and build tool    |
 
----
+## Project Structure
 
-## مراحل انجام پروژه
+```text
+src/
+├── Redux/
+│   ├── authSlice.ts
+│   ├── reduxHooks.ts
+│   └── store.ts
+├── components/
+│   └── PageNotFound.tsx
+├── firebase/
+│   └── firebaseConfig.ts
+├── pages/
+│   ├── Home.tsx
+│   ├── Login.tsx
+│   └── Signup.tsx
+├── App.tsx
+├── App.css
+├── index.css
+└── main.tsx
+```
 
-### 1. نصب TypeScript
+## Getting Started
 
-### 2. نصب و پیکربندی Tailwind CSS
-
-### 3. استفاده از React Router DOM
-
-### 4. ایجاد صفحات و طراحی رابط کاربری
-
-صفحات مورد نیاز شامل:
-
-- صفحه ثبت‌نام (Sign Up)
-- صفحه ورود (Login)
-- خانه (homePage)
-
-### 5. استفاده از Formik و Yup
-
-برای ساخت فرم‌های ثبت‌نام و ورود و همچنین اعتبارسنجی داده‌های ورودی، از کتابخانه‌های Formik و Yup استفاده شد. نصب این ابزارها به صورت زیر انجام شد:
+### 1. Clone the repository
 
 ```bash
-npm install formik yup
+git clone https://github.com/YOUR_USERNAME/react-firebase-authentication.git
 ```
 
-با استفاده از Yup، قوانین اعتبارسنجی برای فیلدهای فرم تعریف شدند. مثال:
-
-```typescript
-import * as Yup from "yup";
-```
-
-### 6. استفاده از Firebase
-
-Firebase به عنوان سرور این پروژه استفاده شده است. این سرویس برای ذخیره اطلاعات کاربران و احراز هویت استفاده می‌شود. ابتدا Firebase به پروژه اضافه شد:
+### 2. Navigate to the project directory
 
 ```bash
-npm install firebase
+cd react-firebase-authentication
 ```
 
-سپس پروژه در کنسول Firebase ایجاد شد و اطلاعات تنظیمات آن در پروژه وارد گردید. مثال کد اتصال:
-
-```typescript
-import { initializeApp } from "firebase/app";
-
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID",
-};
-
-initializeApp(firebaseConfig);
-```
-
-اطلاعات کاربران در Firebase Authentication ذخیره می‌شوند و داده‌ها در Realtime Database یا Firestore مدیریت می‌گردند.
-
-### 7. مدیریت وضعیت با Redux
-
-برای مدیریت وضعیت (State) در برنامه، از Redux استفاده شد. ابتدا Redux و ابزارهای مرتبط نصب شدند:
+### 3. Install dependencies
 
 ```bash
-npm install @reduxjs/toolkit react-redux
-```
-
----
-
-## قابلیت‌های پروژه
-
-- ثبت‌نام کاربران جدید و ذخیره اطلاعات آن‌ها در Firebase.
-- ورود کاربران با اطلاعات ثبت‌شده و بررسی اعتبار آن‌ها.
-- طراحی رابط کاربری زیبا و ریسپانسیو با استفاده از Tailwind CSS.
-- مدیریت وضعیت کاربران با Redux.
-- اعتبارسنجی فرم‌ها با استفاده از Yup و جلوگیری از ورود اطلاعات نامعتبر.
-
----
-
-## نحوه اجرای پروژه
-
-1. پروژه را کلون کنید:
-
-```bash
-git clone https://github.com/your-repo/signup-project.git
-```
-
-2. وارد پوشه پروژه شوید و وابستگی‌ها را نصب کنید:
-
-```bash
-cd signup-project
 npm install
 ```
 
-3. پروژه را اجرا کنید:
+### 4. Configure Firebase
+
+Create a Firebase project in the [Firebase Console](https://console.firebase.google.com/).
+
+Enable Email/Password authentication in the Firebase Authentication settings.
+
+Then configure your Firebase project credentials in:
+
+```text
+src/firebase/firebaseConfig.ts
+```
+
+Replace the existing configuration with your own Firebase project configuration.
+
+### 5. Run the development server
 
 ```bash
 npm run dev
 ```
 
-4. پروژه در مرورگر به صورت پیش‌فرض در آدرس `http://localhost:5173` در دسترس خواهد بود.
+Open the application in your browser at:
 
----
+```text
+http://localhost:5173
+```
+
+## Available Scripts
+
+| Command           | Description                          |
+| ----------------- | ------------------------------------ |
+| `npm run dev`     | Start the development server         |
+| `npm run build`   | Build the application for production |
+| `npm run lint`    | Run ESLint                           |
+| `npm run preview` | Preview the production build         |
+
+## Purpose
+
+This project was developed as part of a technical interview assignment to practice building a React application with user authentication, form validation, routing, and state management.
